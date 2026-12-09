@@ -31,7 +31,15 @@ class DocumentTreeType extends UnionType implements ContainerAwareInterface
 
     use ServiceTrait;
 
-    private $types;
+    /**
+     * The document types of the union, by type name.
+     *
+     * Not named $types: since webonyx/graphql-php 15.52.1 UnionType has a
+     * protected typed $types of its own - redeclaring it doesn't compile.
+     *
+     * @var array
+     */
+    private $documentTypes = [];
 
     private $customTypes = [];
 
@@ -65,8 +73,8 @@ class DocumentTreeType extends UnionType implements ContainerAwareInterface
             'document_snippet'
         ];
         foreach ($supportedTypes as $supportedType) {
-            $this->types[$supportedType] = $this->getGraphQlService()->getDocumentTypeDefinition($supportedType);
-            $types[] = $this->types[$supportedType];
+            $this->documentTypes[$supportedType] = $this->getGraphQlService()->getDocumentTypeDefinition($supportedType);
+            $types[] = $this->documentTypes[$supportedType];
         }
 
         $document = $this->getGraphQlService()->getDocumentTypeDefinition('document');
@@ -91,22 +99,22 @@ class DocumentTreeType extends UnionType implements ContainerAwareInterface
         $element = Document::getById($element['id']);
 
         if ($element instanceof Document\Folder) {
-            return $this->types['_document_folder'];
+            return $this->documentTypes['_document_folder'];
         }
         if ($element instanceof Document\Page) {
-            return $this->types['document_page'];
+            return $this->documentTypes['document_page'];
         }
         if ($element instanceof Document\Link) {
-            return $this->types['document_link'];
+            return $this->documentTypes['document_link'];
         }
         if ($element instanceof Document\Email) {
-            return $this->types['document_email'];
+            return $this->documentTypes['document_email'];
         }
         if ($element instanceof Document\Hardlink) {
-            return $this->types['document_hardlink'];
+            return $this->documentTypes['document_hardlink'];
         }
         if ($element instanceof Document\Snippet) {
-            return $this->types['document_snippet'];
+            return $this->documentTypes['document_snippet'];
         }
 
         if (count($this->customTypes)) {

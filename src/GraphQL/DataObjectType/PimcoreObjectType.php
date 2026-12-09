@@ -47,7 +47,16 @@ class PimcoreObjectType extends ObjectType
 
     protected static $skipOperators;
 
-    protected $fields;
+    /**
+     * The field map of getFields(), built from $this->config['fields'].
+     *
+     * Not named $fields: since webonyx/graphql-php 15.52.1 ObjectType has a
+     * protected typed $fields of its own - redeclaring it doesn't compile, and
+     * sharing it would change what the inherited findField() / hasField() see.
+     *
+     * @var array|null
+     */
+    protected $objectFields;
 
     /**
      * @param Service $graphQlService
@@ -181,7 +190,7 @@ class PimcoreObjectType extends ObjectType
             }
         }
 
-        $this->fields = null;
+        $this->objectFields = null;
         ksort($fields);
         $this->config['fields'] = $fields;
     }
@@ -324,11 +333,11 @@ class PimcoreObjectType extends ObjectType
      */
     public function getFields(): array
     {
-        if (null === $this->fields) {
+        if (null === $this->objectFields) {
             $fields = isset($this->config['fields']) ? $this->config['fields'] : [];
-            $this->fields = FieldDefinition::defineFieldMap($this, $fields);
+            $this->objectFields = FieldDefinition::defineFieldMap($this, $fields);
         }
 
-        return $this->fields;
+        return $this->objectFields;
     }
 }

@@ -29,7 +29,15 @@ class DocumentType extends UnionType implements ContainerAwareInterface
 
     use ServiceTrait;
 
-    protected $types;
+    /**
+     * The document types of the union, see getTypes() for the custom ones.
+     *
+     * Not named $types: since webonyx/graphql-php 15.52.1 UnionType has a
+     * protected typed $types of its own - redeclaring it doesn't compile.
+     *
+     * @var array
+     */
+    protected $documentTypes = [];
 
     /**
      * @var EmailType
@@ -78,7 +86,7 @@ class DocumentType extends UnionType implements ContainerAwareInterface
         $this->emailType = $emailType;
         $this->snippetType = $snippetType;
 
-        $this->types = [$emailType, $hardlinkType, $linkType, $pageType, $snippetType];
+        $this->documentTypes = [$emailType, $hardlinkType, $linkType, $pageType, $snippetType];
         $this->setGraphQLService($graphQlService);
 
         parent::__construct($config);
@@ -91,7 +99,7 @@ class DocumentType extends UnionType implements ContainerAwareInterface
      */
     public function getTypes(): array
     {
-        return array_merge($this->types, $this->customTypes);
+        return array_merge($this->documentTypes, $this->customTypes);
     }
 
     /**

@@ -30,7 +30,15 @@ class FieldcollectionType extends UnionType implements ContainerAwareInterface
 
     use ServiceTrait;
 
-    protected $types;
+    /**
+     * The fieldcollection types of the union, from $config['types'].
+     *
+     * Not named $types: since webonyx/graphql-php 15.52.1 UnionType has a
+     * protected typed $types of its own - redeclaring it doesn't compile.
+     *
+     * @var array
+     */
+    protected $fieldcollectionTypes = [];
 
     /**
      * @param Service $graphQlService
@@ -38,7 +46,7 @@ class FieldcollectionType extends UnionType implements ContainerAwareInterface
      */
     public function __construct(Service $graphQlService, $config = [])
     {
-        $this->types = $config['types'];
+        $this->fieldcollectionTypes = $config['types'];
         $this->setGraphQLService($graphQlService);
 
         parent::__construct($config);
@@ -51,7 +59,7 @@ class FieldcollectionType extends UnionType implements ContainerAwareInterface
      */
     public function getTypes(): array
     {
-        return $this->types;
+        return $this->fieldcollectionTypes;
     }
 
     /**
